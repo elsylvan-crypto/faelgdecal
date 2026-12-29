@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="da"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fælgdecal til skæreplotter</title>
+<meta name="claude:search" content="Værktøj der laver et billede af en tekst eller et logo om til skæreklare decals til carbonhjul. Man uploader billedet, beskriver størrelsen med egne ord, krummer motivet og gør stregerne tykkere eller tyndere med skydere, ser mærkerne på et sort hjul på rød bund og henter EPS til Roland GS2-24 og CutStudio, PDF med CutContour til Roland BN-20A, SVG, DXF eller et prøvetryk i 1:1. Også kaldet vinyl cutter, wheel decal maker, stickers til fælge, vektorisering.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,400;0,600;0,800;1,900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161314);--ink:light-dark(#17120f,#f6efec);--soft:light-dark(#5e5350,#b8aaa6);--line:light-dark(#cfc4c0,#4a3f3e);--red:light-dark(#d5202a,#a5131d);--act:light-dark(#c2141f,#ff7a78);--tint:light-dark(#fbeceb,#2a1c1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(32px,4vw,42px);line-height:1.05;font-weight:800;margin:0 0 8px}
+h2{font-size:22px;line-height:1.2;font-weight:800;margin:0 0 12px}
+p{margin:0 0 12px}.s{color:var(--soft);font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr)}
+main{background:var(--red)}#ctl{background:var(--bg);padding:28px max(16px,2.5vw)}#ctl section{margin-top:28px}
+#stage{background:var(--red);color:#fff;position:sticky;top:0;height:100vh;max-height:980px;display:flex;flex-direction:column}
+#wheel{flex:1;min-height:0;width:100%;display:block}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 16px}
+#facts{flex:1 1 200px;font-weight:600;font-size:15px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:8px 18px;border:2px solid currentColor;background:none;border-radius:4px;font-weight:600;cursor:pointer}
+button.p{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true]{background:#fff;color:#a5131d;border-color:#fff}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}#stage :focus-visible{outline-color:#fff}
+input:not([type=range],[type=checkbox],[type=file]),select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+textarea{resize:vertical;display:block}
+input[type=range]{width:100%;height:44px;accent-color:var(--act);margin:0}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--act);margin:0;flex:none}
+label{display:block;font-size:14px;font-weight:600}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+.c{display:flex;gap:10px;align-items:center;min-height:44px;grid-column:1/-1;font-size:15px}
+#drop{border:2px dashed var(--line);border-radius:6px;padding:8px;text-align:center}
+#drop.over{border-color:var(--act);background:var(--tint)}
+#src{width:100%;max-height:260px;object-fit:contain;display:block;touch-action:pan-y;cursor:crosshair;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/16px 16px}
+.sl{margin-top:14px}.sl label,.sl div{display:flex;justify-content:space-between;gap:12px}.sl label{font-size:16px}.sl output{font-weight:800;color:var(--act)}.sl div{color:var(--soft);font-size:14px;margin-top:-6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#file{position:absolute;width:1px;height:1px;opacity:0}
+.fb{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:4px;background:var(--red);color:#fff;font-size:16px;cursor:pointer}
+#file:focus-visible+.fb{outline:3px solid var(--act);outline-offset:2px}
+#msg{margin-top:10px;min-height:24px;font-size:15px}
+#warn{margin:0;padding:0;list-style:none}#warn li{background:var(--tint);padding:10px 14px;margin-bottom:8px;border-radius:4px}
+#out{padding:36px max(16px,2.5vw) 48px;border-top:8px solid var(--red)}
+#out>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:32px;max-width:1240px;margin:auto}
+#sheet{width:100%;max-height:560px;display:block;background:#3a3536;border-radius:4px}
+#save{display:grid;gap:10px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+@media(max-width:860px){.bar button{padding:8px 12px}#facts{flex-basis:100%}main{background:none;display:flex;flex-direction:column}#ctl{display:contents}#ctl>*{margin-inline:16px}#ctl header{order:-3;padding-top:22px}#stage{order:-1;position:static;height:min(96vw,560px)}#up,#say{order:-2}#ctl section:last-child{margin-bottom:28px}#out>div{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<main>
+<div id="ctl">
+ <header><h1>Fælgdecal</h1><p>Fra billede til skæreklar fil, buet så den følger fælgen.</p></header>
+ <section id="up"><h2>Billede</h2>
+  <div id="drop"><canvas id="src" width="800" height="200" aria-label="Dit billede med skærelinjen tegnet i rødt"></canvas>
+  <p class="s" id="name" style="margin:8px 0 0">Eksempel. Vælg dit eget billede herunder.</p></div>
+  <div class="row"><input type="file" id="file" accept="image/*"><label class="fb" for="file">Vælg billede</label><button id="uncrop" hidden>Fjern beskæring</button></div>
+  <p class="s" style="margin-top:10px">Træk hen over billedet for at beskære. Den røde streg viser, hvor kniven skærer.</p>
+ </section>
+ <section id="say"><h2>Beskriv størrelsen</h2>
+  <textarea id="desc" rows="4" aria-label="Beskriv størrelsen">700c hjul med 50 mm profil. Logoet skal være 200 mm langt, 3 stk. på hver side, til begge hjul.</textarea>
+  <div class="row"><button class="p" id="read">Brug beskrivelsen</button></div>
+  <div id="msg" role="status"></div>
+ </section>
+ <section id="shape"><h2>Krumning og tykkelse</h2>
+  <div class="sl"><label for="bend">Krumning<output id="bendo" for="bend"></output></label><input id="bend" type="range" min="-200" max="200" step="5"><div><span>Mindre krum</span><span>Mere krum</span></div></div>
+  <div class="sl"><label for="thick">Stregtykkelse<output id="thicko" for="thick"></output></label><input id="thick" type="range" min="-3" max="3" step="0.1"><div><span>Tyndere</span><span>Tykkere</span></div></div>
+  <div class="row"><button id="zero">Nulstil begge</button></div>
+ </section>
+ <section><h2>Mål</h2><div class="g">
+  <label>Længde (mm)<input id="L" type="number" min="5" max="1900" step="0.5"></label>
+  <label>Højde (mm)<input id="H" type="number" min="2" max="150" step="0.5"></label>
+  <label class="c"><input id="lock" type="checkbox">Behold logoets proportioner</label>
+  <label>Hjulstørrelse<select id="size"><option value="632">700c / 28" / 29"</option><option value="594">650b / 27,5"</option><option value="569">26"</option><option value="0">Andet mål</option></select></label>
+  <label>Fælgens yderdiameter (mm)<input id="D" type="number" min="200" max="800" step="0.5"></label>
+  <label>Profilhøjde (mm)<input id="P" type="number" min="15" max="150"></label>
+  <label>Afstand til fælgkant (mm)<input id="M" type="number" min="0" max="120" step="0.5"></label>
+  <label>Antal pr. side<input id="n" type="number" min="1" max="24"></label>
+  <label>Antal hjul<select id="wh"><option value="1">1 hjul</option><option value="2">2 hjul</option><option value="3">3 hjul</option><option value="4">4 hjul</option></select></label>
+  <label style="grid-column:1/-1">Toppen vender mod<select id="dir"><option value="out">Dækket</option><option value="in">Navet</option></select></label>
+ </div><p class="s" style="margin-top:12px">Diameteren er cirka-mål for hjulstørrelsen. Mål din egen fælg fra kant til kant: et par mm ændrer kun buen ganske lidt, men afstanden til kanten rykker sig.</p></section>
+ <section><h2>Finjustér skærelinjen</h2><div class="g">
+  <label style="grid-column:1/-1">Find logoet ud fra<select id="mode"><option value="auto">Automatisk (forskel fra baggrunden)</option><option value="dark">De mørke dele</option><option value="light">De lyse dele</option><option value="alpha">Gennemsigtighed i billedet</option></select></label>
+  <label>Følsomhed<input id="thr" type="range" min="-45" max="45"></label>
+  <label>Udglatning<input id="smooth" type="range" min="0" max="10"></label>
+  <label>Fjern pletter under (mm²)<input id="spot" type="number" min="0" max="50" step="0.1"></label>
+  <label>Sidehældning (°)<input id="tilt" type="number" min="0" max="35" step="0.5"></label>
+ </div><p class="s" style="margin-top:12px">Sidehældning er vinklen, som fælgsiden skråner i forhold til hjulets plan. 0 passer til de fleste.</p></section>
+</div>
+<div id="stage"><div class="bar"><span id="facts"></span><button id="z0" aria-pressed="true">Hele hjulet</button><button id="z1" aria-pressed="false">Tæt på</button></div><svg id="wheel" role="img" aria-label="Decals vist på hjulet"></svg></div>
+</main>
+<section id="out"><div>
+ <div><h2>Skæreark</h2><svg id="sheet" role="img" aria-label="Skærearket med alle decals"></svg><p id="sfact" style="margin-top:12px;font-weight:600"></p><ul id="warn"></ul></div>
+ <div><h2>Hent filer</h2>
+  <label style="margin-bottom:12px">Filen indeholder<select id="what"><option value="all">Alle decals på ét ark</option><option value="one">Én enkelt decal</option></select></label>
+  <label class="c" style="margin-bottom:12px"><input id="frame" type="checkbox">Skær en ramme om hver decal, så de kan tages af enkeltvis</label>
+  <div id="save">
+  <button class="p" id="eps">Roland GS2-24, EPS til CutStudio</button><button class="p" id="rol">Roland BN-20A, PDF med CutContour</button><button id="svg">Skærefil, SVG</button><button id="pdf">Prøvetryk på A4, PDF</button><button id="zip">Alt samlet med DXF, ZIP</button></div>
+  <p class="s" id="smsg" role="status" style="margin-top:10px">Print prøvetrykket i 100 %, klip det ud og hold det op mod fælgen, før du skærer i folie.</p>
+  <div class="g" style="margin-top:20px">
+  <label>Skærebredde (mm)<input id="W" type="number" min="50" max="1600"></label>
+  <label>Ekstra i reserve<input id="ex" type="number" min="0" max="50"></label>
+  <p class="s" style="grid-column:1/-1;margin:0">GS2-24 skærer højst 584 mm bredt, BN-20A højst 480 mm. Sæt tallet ned, hvis din folie er smallere.</p>
+  <label style="grid-column:1/-1">Folie i visningen<select id="col"><option value="#ffffff">Hvid</option><option value="#c9ccd1">Sølv</option><option value="#4a4d52">Mat grå</option><option value="#e8232b">Rød</option><option value="#ffd21f">Gul</option><option value="#2f7de1">Blå</option></select></label>
+  <label class="c"><input id="mir" type="checkbox">Spejlvend (kun til folie der skæres fra bagsiden)</label></div>
+ </div></div></section>
+<script src="clipper.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),r3=v=>+v.toFixed(3),da=(v,d=1)=>(+v.toFixed(d)).toLocaleString('da-DK');
+const DEF={L:200,H:25,lock:true,size:'632',D:632,P:50,M:12,n:3,wh:'2',dir:'out',bend:0,thick:0,mode:'auto',thr:0,smooth:2,spot:.5,tilt:0,W:480,ex:0,col:'#ffffff',frame:true,mir:false,what:'all'};
+let S={...DEF},drive='L',raw=null,crop=null,T=null,G=null,zoom=0,own=false,fname='Eksempel. Vælg dit eget billede herunder.';
+const NUM=['bend','thick','L','H','D','P','M','n','thr','smooth','spot','tilt','W','ex'];
+
+/* ---------- vektorisering ---------- */
+function blur(f,w,h,s){if(s<.2)return f;const r=Math.ceil(s*2.5),k=[];let t=0;for(let i=-r;i<=r;i++){const v=Math.exp(-(i*i)/(2*s*s));k.push(v);t+=v}
+ const run=(a,n,m,sn,sm)=>{const o=new Float32Array(a.length);for(let j=0;j<m;j++)for(let i=0;i<n;i++){let v=0;for(let q=-r;q<=r;q++)v+=k[q+r]*a[Math.min(n-1,Math.max(0,i+q))*sn+j*sm];o[i*sn+j*sm]=v/t}return o};
+ return run(run(f,w,h,1,w),h,w,w,1)}
+function otsu(f){const h=new Float64Array(256);for(const v of f)h[Math.min(255,v*255|0)]++;let sum=0;h.forEach((c,i)=>sum+=c*i);let wb=0,sb=0,best=-1,a=128,b=128;
+ for(let i=0;i<256;i++){wb+=h[i];if(!wb)continue;const wf=f.length-wb;if(!wf)break;sb+=i*h[i];const d=sb/wb-(sum-sb)/wf,v=wb*wf*d*d;if(v>best*1.000001){best=v;a=b=i}else if(v>=best*.999999)b=i}return((a+b)/2+.5)/255}
+function trace(){
+ const cr=crop||[0,0,1,1],sx=cr[0]*raw.width,sy=cr[1]*raw.height,sw=Math.max(4,cr[2]*raw.width),sh=Math.max(4,cr[3]*raw.height);
+ const k=Math.min(4,1600/Math.max(sw,sh)),w=Math.max(4,Math.round(sw*k)),h=Math.max(4,Math.round(sh*k));
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(raw,sx,sy,sw,sh,0,0,w,h);
+ const d=x.getImageData(0,0,w,h).data,N=w*h;let f=new Float32Array(N),clear=0;for(let i=0;i<N;i++)if(d[i*4+3]<128)clear++;
+ let mode=S.mode;if(mode==='auto'&&clear>N*.01)mode='alpha';
+ if(mode==='alpha')for(let i=0;i<N;i++)f[i]=d[i*4+3]/255;
+ else{const px=(i,q)=>{const a=d[i*4+3]/255;return d[i*4+q]*a+255*(1-a)};
+  if(mode==='auto'){const e=[];for(let i=0;i<w;i++)e.push(i,N-1-i);for(let j=0;j<h;j++)e.push(j*w,j*w+w-1);const bg=[0,1,2].map(q=>e.map(i=>px(i,q)).sort((a,b)=>a-b)[e.length>>1]);
+   for(let i=0;i<N;i++)f[i]=Math.hypot(px(i,0)-bg[0],px(i,1)-bg[1],px(i,2)-bg[2])}
+  else for(let i=0;i<N;i++){const l=.3*px(i,0)+.59*px(i,1)+.11*px(i,2);f[i]=mode==='dark'?255-l:l}
+  let lo=1e9,hi=-1e9;for(const v of f){if(v<lo)lo=v;if(v>hi)hi=v}
+  if(hi-lo<12)return{loops:[],w,h,k:1,cr};for(let i=0;i<N;i++)f[i]=(f[i]-lo)/(hi-lo)}
+ const t=Math.min(.97,Math.max(.03,(mode==='alpha'?.5:otsu(f))+S.thr/100));f=blur(f,w,h,S.smooth*.5);
+ const W=w+2,H=h+2,g=new Float32Array(W*H);for(let j=0;j<h;j++)g.set(f.subarray(j*w,j*w+w),(j+1)*W+1);
+ const nx=new Int32Array(2*W*H).fill(-1);
+ for(let j=0;j<H-1;j++)for(let i=0;i<W-1;i++){const a=j*W+i,A=g[a]>=t,B=g[a+1]>=t,C=g[a+W+1]>=t,D=g[a+W]>=t,b=A|B<<1|C<<2|D<<3;if(!b||b===15)continue;
+  const t0=2*a,l=2*a+1,r=2*(a+1)+1,o=2*(a+W);
+  if(b===5||b===10){const m=(g[a]+g[a+1]+g[a+W]+g[a+W+1])/4>=t;if(b===5){if(m){nx[l]=o;nx[r]=t0}else{nx[l]=t0;nx[r]=o}}else if(m){nx[t0]=l;nx[o]=r}else{nx[t0]=r;nx[o]=l}continue}
+  const s={1:[l,t0],2:[t0,r],4:[r,o],8:[o,l],14:[t0,l],13:[r,t0],11:[o,r],7:[l,o],3:[l,r],12:[r,l],6:[t0,o],9:[o,t0]}[b];nx[s[0]]=s[1]}
+ const P=e=>{const a=e>>1,i=a%W,j=a/W|0,b=e&1?a+W:a+1,q=(t-g[a])/(g[b]-g[a]||1);return e&1?[i-.5,j+q-.5]:[i+q-.5,j-.5]};
+ let loops=[];for(let e=0;e<nx.length;e++){if(nx[e]<0)continue;const p=[];let q=e;while(nx[q]>=0){p.push(P(q));const z=nx[q];nx[q]=-1;q=z}if(p.length>5){let ar=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];ar+=a[0]*b[1]-b[0]*a[1]}loops.push({p,a:Math.abs(ar)/2})}}
+ loops=loops.filter(l=>l.a>3).sort((a,b)=>b.a-a.a).slice(0,2500);
+ const kk=Math.max(5,Math.round(4*Math.max(1,k)));for(const l of loops){l.p=even(l.p,1);l.c=corners(l.p,kk);sharp(l,Math.round(2+S.smooth*.5+Math.max(1,k)*.8))}
+ const mask=new Uint8Array(N);for(let i=0;i<N;i++)mask[i]=f[i]>=t?1:0;
+ return{loops,w,h,cr,mask,kk}}
+function even(p,s){let L=0;const n=p.length;for(let i=0;i<n;i++)L+=Math.hypot(p[(i+1)%n][0]-p[i][0],p[(i+1)%n][1]-p[i][1]);const m=Math.max(8,Math.round(L/s)),st=L/m,o=[];let acc=0,nxt=0;
+ for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n],d=Math.hypot(b[0]-a[0],b[1]-a[1]);while(nxt<acc+d&&o.length<m){const q=(nxt-acc)/d;o.push([a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q]);nxt+=st}acc+=d}return o}
+function corners(p,k){const n=p.length;if(n<4*k){k=Math.max(2,n>>3)}const a=p.map((c,i)=>{const b=p[(i-k+n)%n],f=p[(i+k)%n],x=c[0]-b[0],y=c[1]-b[1],u=f[0]-c[0],v=f[1]-c[1];return Math.abs(Math.atan2(x*v-y*u,x*u+y*v))});
+ const o=[];for(let i=0;i<n;i++){if(a[i]<.62)continue;let ok=1;for(let q=1;q<=k&&ok;q++)if(a[(i+q)%n]>a[i]||a[(i-q+n)%n]>=a[i])ok=0;if(ok)o.push(i)}return o}
+
+// Udglatningen runder hjørner: forlæng kanterne på hver side og sæt hjørnet, hvor de mødes
+function sharp(l,a){const{p,c}=l,n=p.length;if(!c.length)return;const drop=new Uint8Array(n),nw=new Map(),b=a+5;
+ c.forEach((i,q)=>{const gp=(c[(q-1+c.length)%c.length]-i+n)%n||n,gn=(c[(q+1)%c.length]-i+n)%n||n;if(Math.min(n-gp,gn)<2*b+2&&c.length>1||n<4*b)return;
+  const A=p[(i-b+n)%n],B=p[(i-a+n)%n],C=p[(i+b)%n],D=p[(i+a)%n],u=[B[0]-A[0],B[1]-A[1]],v=[D[0]-C[0],D[1]-C[1]],x=u[0]*v[1]-u[1]*v[0];if(Math.abs(x)<4)return;
+  const t=((C[0]-A[0])*v[1]-(C[1]-A[1])*v[0])/x,z=[A[0]+u[0]*t,A[1]+u[1]*t];if(t<1||Math.hypot(z[0]-p[i][0],z[1]-p[i][1])>a*1.2)return;nw.set(i,z);for(let j=1;j<a;j++)drop[(i+j)%n]=drop[(i-j+n)%n]=1});
+ const o=[],m=new Map();for(let i=0;i<n;i++){if(drop[i])continue;m.set(i,o.length);o.push(nw.get(i)||p[i])}l.p=o;l.c=c.filter(i=>m.has(i)).map(i=>m.get(i))}
+
+/* ---------- kurvetilpasning (Schneider) ---------- */
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1],unit=a=>{const l=Math.hypot(a[0],a[1])||1;return[a[0]/l,a[1]/l]};
+const bz=(b,t)=>{const m=1-t,A=m*m*m,B=3*m*m*t,C=3*m*t*t,D=t*t*t;return[A*b[0][0]+B*b[1][0]+C*b[2][0]+D*b[3][0],A*b[0][1]+B*b[1][1]+C*b[2][1]+D*b[3][1]]};
+function fit(p,t1,t2,e,o,dep=0){const n=p.length,a=p[0],z=p[n-1],D=Math.hypot(z[0]-a[0],z[1]-a[1]);const mk=(l,r)=>[a,[a[0]+t1[0]*l,a[1]+t1[1]*l],[z[0]+t2[0]*r,z[1]+t2[1]*r],z];
+ if(n<=2){o.push(mk(D/3,D/3));return}
+ let u=[0];for(let i=1;i<n;i++)u.push(u[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const tot=u[n-1]||1;u=u.map(v=>v/tot);let at=n>>1;
+ for(let it=0;it<5;it++){let c00=0,c01=0,c11=0,x0=0,x1=0;for(let i=0;i<n;i++){const t=u[i],m=1-t,b0=m*m*m,b1=3*m*m*t,b2=3*m*t*t,b3=t*t*t,A=[t1[0]*b1,t1[1]*b1],B=[t2[0]*b2,t2[1]*b2],q=[p[i][0]-a[0]*(b0+b1)-z[0]*(b2+b3),p[i][1]-a[1]*(b0+b1)-z[1]*(b2+b3)];c00+=dot(A,A);c01+=dot(A,B);c11+=dot(B,B);x0+=dot(A,q);x1+=dot(B,q)}
+  const det=c00*c11-c01*c01;let l=det?(x0*c11-x1*c01)/det:0,r=det?(c00*x1-c01*x0)/det:0;if(!(l>1e-3*D)||!(r>1e-3*D)||l>3*tot||r>3*tot)l=r=D/3;
+  const b=mk(l,r);let mx=0;for(let i=1;i<n-1;i++){const q=bz(b,u[i]),d=(q[0]-p[i][0])**2+(q[1]-p[i][1])**2;if(d>mx){mx=d;at=i}}
+  if(mx<e*e){o.push(b);return}if(mx>e*e*30)break;
+  const d1=[0,1,2].map(i=>[3*(b[i+1][0]-b[i][0]),3*(b[i+1][1]-b[i][1])]),d2=[0,1].map(i=>[2*(d1[i+1][0]-d1[i][0]),2*(d1[i+1][1]-d1[i][1])]);
+  u=u.map((t,i)=>{const m=1-t,q=sub(bz(b,t),p[i]),v=[m*m*d1[0][0]+2*m*t*d1[1][0]+t*t*d1[2][0],m*m*d1[0][1]+2*m*t*d1[1][1]+t*t*d1[2][1]],w=[m*d2[0][0]+t*d2[1][0],m*d2[0][1]+t*d2[1][1]],den=dot(v,v)+dot(q,w);return den?Math.min(1,Math.max(0,t-dot(q,v)/den)):t})}
+ at=Math.min(n-2,Math.max(1,at));if(dep>40){for(let i=1;i<n;i++){const d=[(p[i][0]-p[i-1][0])/3,(p[i][1]-p[i-1][1])/3];o.push([p[i-1],[p[i-1][0]+d[0],p[i-1][1]+d[1]],[p[i][0]-d[0],p[i][1]-d[1]],p[i]])}return}
+ const w=Math.min(3,at,n-1-at),tc=unit(sub(p[at-w],p[at+w]));fit(p.slice(0,at+1),t1,tc,e,o,dep+1);fit(p.slice(at),[-tc[0],-tc[1]],t2,e,o,dep+1)}
+function fitLoop(p,c,e){const n=p.length,o=[];if(!c.length){const q=[...p,p[0]],t=unit(sub(p[2%n],p[n-2]));fit(q,t,[-t[0],-t[1]],e,o);return o}
+ c.forEach((s,i)=>{let z=c[(i+1)%c.length];if(z<=s)z+=n;const q=[];for(let j=s;j<=z;j++)q.push(p[j%n]);const m=q.length-1,w=Math.min(4,m);fit(q,unit(sub(q[w],q[0])),unit(sub(q[m-w],q[m])),e,o)});return o}
+
+/* ---------- geometri ---------- */
+// Forskyder alle konturer d (i billedpunkter) udad eller indad med skarpe hjørner
+function offset(ls,d,sx,sy){const Q=1000,co=new ClipperLib.ClipperOffset(3,.25*Q),out=[];
+ co.AddPaths(ls.map(l=>l.p.map(p=>({X:Math.round(p[0]*sx*Q),Y:Math.round(p[1]*sy*Q)}))),ClipperLib.JoinType.jtMiter,ClipperLib.EndType.etClosedPolygon);co.Execute(out,d*Q);
+ return out.map(o=>{const a=Math.abs(ClipperLib.Clipper.Area(o))/Q/Q,l={a,p:even(o.map(p=>[p.X/Q,p.Y/Q]),1)};l.c=corners(l.p,T.kk);sharp(l,2);l.p=l.p.map(p=>[p[0]/sx,p[1]/sy]);return l})}
+const box=a=>{let b=[1e9,1e9,-1e9,-1e9];for(const p of a){b[0]=Math.min(b[0],p[0]);b[1]=Math.min(b[1],p[1]);b[2]=Math.max(b[2],p[0]);b[3]=Math.max(b[3],p[1])}return b};
+const lbox=ls=>{const b=box(ls.flatMap(l=>box(l.p).reduce((o,v,i,a)=>i%2?[...o,[a[i-1],v]]:o,[])));return b};
+function build(){
+ G=null;if(!T||!T.loops.length)return;
+ const big=T.loops[0].a;let ls=T.loops.filter(l=>l.a>big*.002),b=lbox(ls);
+ for(let i=0;i<2;i++){const s=drive==='H'&&S.lock?Math.max(.5,S.H-S.thick)/(b[3]-b[1]):Math.max(.5,S.L-S.thick)/(b[2]-b[0]);ls=T.loops.filter(l=>l.a*s*s>=S.spot);if(!ls.length)ls=[T.loops[0]];b=lbox(ls)}
+ const bw=b[2]-b[0],bh=b[3]-b[1];
+ if(S.lock){if(drive==='H')S.L=Math.max(.5,S.H-S.thick)*bw/bh+S.thick;else S.H=Math.max(.5,Math.max(.5,S.L-S.thick)*bh/bw+S.thick);for(const i of['L','H'])if(document.activeElement!==$(i)||i!==drive)$(i).value=+S[i].toFixed(1)}
+ const kx=Math.max(.5,S.L-S.thick)/bw,ky=Math.max(.5,S.H-S.thick)/bh,cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2,cos=Math.cos(S.tilt*Math.PI/180);
+ if(S.thick){const m=Math.min(kx,ky);ls=offset(ls,S.thick/2/m,kx/m,ky/m).filter(l=>l.a*m*m>=S.spot);if(!ls.length){G=null;return}}
+ const Rm=S.D/2-(S.M+S.H/2)*cos,Rr=Math.max(10,Rm/cos),inn=S.dir==='in',kr=1/Math.max(S.H*.7,S.L/5),cu=Math.max(-kr,Math.min(kr,(1+S.bend/100)/Rr)),flat=Math.abs(cu)<1e-7;
+ const arc=R=>(u,v)=>{let p;if(!isFinite(R))p=[u,-v];else{const t=u/R;p=inn?[(R-v)*Math.sin(t),(R-v)*Math.cos(t)-R]:[(R+v)*Math.sin(t),R-(R+v)*Math.cos(t)]}return p},R=flat?1/0:1/cu,at=arc(R),rim=arc(Rr);
+ const e=(.22+S.smooth*.06)*Math.min(kx,ky),paths=ls.map(l=>fitLoop(l.p.map(p=>at((p[0]-cx)*kx,(cy-p[1])*ky)),l.c,Math.max(.012,e)));
+ const band=(m)=>{const hx=S.L/2+m,hy=S.H/2+m,o=[],n=60;for(let i=0;i<=n;i++)o.push(at(-hx+2*hx*i/n,hy));for(let i=n;i>=0;i--)o.push(at(-hx+2*hx*i/n,-hy));return o};
+ const m=S.frame?4:0,bd=band(m);
+ if(S.frame)paths.push(bd.map((p,i)=>{const q=bd[(i+1)%bd.length],d=[(q[0]-p[0])/3,(q[1]-p[1])/3];return[p,[p[0]+d[0],p[1]+d[1]],[q[0]-d[0],q[1]-d[1]],q]}));
+ const logo=S.frame?paths.slice(0,-1):paths,bb=box(bd),gap=4,th=(S.L/2+m)*Math.abs(cu),bW=bb[2]-bb[0],bH=bb[3]-bb[1],pit=th<1.45?Math.min(bH+gap,(S.H+2*m+gap)/Math.cos(th)):bH+gap;
+ const one=S.what==='one',tot=one?1:S.n*2*S.wh+S.ex,pad=5,A=S.W-2*pad;
+ const o1={c:Math.floor((A+gap)/(bW+gap)),rot:0},o2={c:bH<=A?1+Math.floor((A-bH)/pit):0,rot:1};
+ o1.len=o1.c>0?bH+(Math.ceil(tot/o1.c)-1)*pit+2*pad:1/0;o2.len=o2.c>0?Math.ceil(tot/o2.c)*(bW+gap)-gap+2*pad:1/0;
+ const o=o1.len<=o2.len?o1:o2,fits=isFinite(o.len);if(!fits){o.c=1;o.rot=0;o.len=bH+(tot-1)*pit+2*pad}
+ const pos=[];for(let i=0;i<tot;i++){const c=i%o.c,r=i/o.c|0;pos.push(o.rot?[pad+c*pit,pad+r*(bW+gap)]:[pad+c*(bW+gap),pad+r*pit])}
+ const tf=(q)=>p=>{let x=p[0]-bb[0],y=p[1]-bb[1];if(S.mir)x=bW-x;return o.rot?[q[0]+y,q[1]+bW-x]:[q[0]+x,q[1]+y]};
+ const cyR=inn?-Rr:Rr,top=Rr+S.H/2+S.M;let over=0;for(const l of logo)for(const q of l){const r=Math.hypot(q[0][0],q[0][1]-cyR);over=Math.max(over,r-top,top-S.P-r)}
+ const need=one&&fits?(o.rot?bH:bW)+2*pad:fits?S.W:bW+2*pad;
+ G={paths,logo,Rm,rim,over,show:ls,bb,tot,o,pos,tf,fits,W:need,len:o.len,bW,bH,inn,loops:ls.length,kx,ky,segs:paths.reduce((a,p)=>a+p.length,0)}}
+const pd=(ps,f=p=>p)=>ps.map(l=>{const n=p=>{p=f(p);return r3(p[0])+' '+r3(p[1])};return'M'+n(l[0][0])+l.map(b=>'C'+n(b[1])+' '+n(b[2])+' '+n(b[3])).join('')+'Z'}).join('');
+
+/* tynde steder: afstandstransform, åbning med 0,4 mm radius */
+function edt(f,w,h){const run=(n,get,set)=>{const v=new Int32Array(n),z=new Float64Array(n+1),q=new Float64Array(n);for(let i=0;i<n;i++)q[i]=get(i);let k=0;v[0]=0;z[0]=-1e20;z[1]=1e20;for(let i=1;i<n;i++){let s;while((s=((q[i]+i*i)-(q[v[k]]+v[k]*v[k]))/(2*(i-v[k])))<=z[k])k--;k++;v[k]=i;z[k]=s;z[k+1]=1e20}k=0;for(let i=0;i<n;i++){while(z[k+1]<i)k++;set(i,(i-v[k])**2+q[v[k]])}};
+ for(let x=0;x<w;x++)run(h,i=>f[i*w+x],(i,v)=>f[i*w+x]=v);for(let y=0;y<h;y++)run(w,i=>f[y*w+i],(i,v)=>f[y*w+i]=v);return f}
+function thin(){const{mask,w,h}=T,s=Math.min(G.kx,G.ky),r=(.4-S.thick/2)/s,N=w*h;if(r<1)return[];const f=new Float32Array(N),I=1e10;for(let i=0;i<N;i++)f[i]=mask[i]?I:0;edt(f,w,h);const g=new Float32Array(N);for(let i=0;i<N;i++)g[i]=f[i]>r*r?0:I;edt(g,w,h);const o=[];for(let i=0;i<N;i++)if(mask[i]&&g[i]>9*r*r)o.push(i);return o.length*s*s>Math.max(.3,S.spot)?o:[]}
+
+/* ---------- visning ---------- */
+let tk=[];
+function drawSrc(){const c=$('src'),k=Math.min(1,1000/raw.width);c.width=Math.max(1,raw.width*k);c.height=Math.max(1,raw.height*k);const x=c.getContext('2d');x.drawImage(raw,0,0,c.width,c.height);if(!T)return;
+ const[a,b,w,h]=T.cr,W=c.width,H=c.height;if(crop){x.fillStyle='rgba(20,10,10,.6)';x.beginPath();x.rect(0,0,W,H);x.rect(a*W,b*H,w*W,h*H);x.fill('evenodd')}
+ x.save();x.translate(a*W,b*H);x.scale(w*W/T.w,h*H/T.h);if(tk.length){x.fillStyle='#ffb400';const q=2*T.w/W;for(const i of tk)x.fillRect(i%T.w,i/T.w|0,q,q)}
+ x.beginPath();for(const l of G?G.show:T.loops){l.p.forEach((p,i)=>i?x.lineTo(p[0]+.5,p[1]+.5):x.moveTo(p[0]+.5,p[1]+.5));x.closePath()}x.strokeStyle='#e01020';x.lineWidth=Math.max(2,W/400)*T.w/(w*W);x.stroke();x.restore()}
+function drawWheel(){const s=$('wheel'),Ro=S.D/2,Ri=Math.max(30,Ro-S.P),ti=26;let v=[-Ro-ti-14,-Ro-ti-14,2*(Ro+ti+14),2*(Ro+ti+14)];
+ if(zoom){const w=Math.max(S.L*1.35,S.P*3),h=S.P+ti+50;v=S.dir==='in'?[-w/2,Ro-S.P-25,w,h]:[-w/2,-Ro-ti-25,w,h]}
+ let sp='';for(let i=0;i<20;i++){const a=i*Math.PI/10,b=a+(i%2?.95:-.95);sp+=`M${r3(Math.cos(a)*(Ri+4))} ${r3(Math.sin(a)*(Ri+4))}L${r3(Math.cos(b)*19)} ${r3(Math.sin(b)*19)}`}
+ const ring=(a,b)=>`M${-a} 0a${a} ${a} 0 1 0 ${2*a} 0a${a} ${a} 0 1 0 ${-2*a} 0ZM${-b} 0a${b} ${b} 0 1 0 ${2*b} 0a${b} ${b} 0 1 0 ${-2*b} 0Z`;
+ let d='';if(G){const p=pd(G.logo),y=G.inn?G.Rm:-G.Rm;for(let i=0;i<S.n;i++)d+=`<path d="${p}" fill="${S.col}" fill-rule="evenodd" transform="rotate(${r3(i*360/S.n)}) translate(0 ${r3(y)})"/>`}
+ s.setAttribute('viewBox',v.join(' '));s.innerHTML=`<defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b383a"/><stop offset=".45" stop-color="#1b191a"/><stop offset="1" stop-color="#0c0b0c"/></linearGradient></defs>
+ <path d="${sp}" stroke="#141213" stroke-width="2.4"/><circle r="24" fill="#141213"/><circle r="13" fill="#5a5557"/><circle r="6" fill="var(--red)"/>
+ <path d="${ring(Ro+ti,Ro-2)}" fill="#0d0b0c" fill-rule="evenodd"/><circle r="${Ro+ti-7}" fill="none" stroke="#2e2a2b" stroke-width="1.5"/>
+ <path d="${ring(Ro,Ri)}" fill="url(#rg)" fill-rule="evenodd"/><circle r="${Ro-.8}" fill="none" stroke="#6b6567" stroke-width="1.2"/><circle r="${Ri+.8}" fill="none" stroke="#4b4648" stroke-width="1.2"/>${d}`;
+ $('facts').textContent=G?`${da(S.L)} × ${da(S.H)} mm på ${da(S.P)} mm profil`:'Ingen skærelinje fundet'}
+function draw(){
+ drawSrc();drawWheel();const w=[];$('uncrop').hidden=!crop;
+ for(const b of['eps','rol','svg','pdf','zip'])$(b).disabled=!G;
+ if(!G){$('sheet').innerHTML='';$('sfact').textContent='';w.push(T&&T.loops.length?'Stregerne er blevet så tynde, at motivet forsvandt. Skru op for Stregtykkelse.':'Logoet kunne ikke skilles fra baggrunden. Prøv et billede med mere kontrast, eller vælg mørke eller lyse dele under Finjustér.')}
+ else{const s=$('sheet');s.setAttribute('viewBox',`0 0 ${r3(G.W)} ${r3(G.len)}`);const m=pd(G.paths,G.tf([0,0]));
+  s.innerHTML=G.pos.map(q=>`<path d="${m}" fill="${S.frame?'none':S.col}" stroke="${S.frame?S.col:'none'}" stroke-width=".6" fill-rule="evenodd" transform="translate(${r3(q[0])} ${r3(q[1])})"/>`).join('');
+  $('sfact').textContent=`${G.tot} ${G.tot===1?'decal':'decals'} på ${da(G.W,0)} × ${da(G.len,0)} mm folie`;
+  if(G.over>.3)w.push(`Decalen går ${da(G.over)} mm ud over fælgens profil. Gør den mindre, ændr krumningen, eller flyt den i forhold til kanten.`);
+  if(S.n*S.L>2*Math.PI*G.Rm*.97)w.push('Der er ikke plads til så mange decals rundt på fælgen. De overlapper.');
+  if(!G.fits)w.push(`Decalen kan ikke være på ${da(S.W,0)} mm bred folie. Den kræver mindst ${da(Math.min(G.bW,G.bH)+10,0)} mm.`);
+  if(G.W>584)w.push('Arket er bredere end de 584 mm, som GS2-24 kan skære.');else if(G.W>480)w.push('Arket passer til GS2-24, men er bredere end de 480 mm, som BN-20A kan skære.');
+  if(tk.length)w.push('Nogle steder er tyndere end cirka 0,8 mm (markeret gult på billedet). De kan rive sig løs, når du renser folien.');
+  if(G.segs>4000||G.loops>150)w.push(`Skærelinjen har ${G.loops} separate konturer. Det tyder på støj i billedet. Skru op for Udglatning eller Fjern pletter.`);
+  if(raw.width*(crop?crop[2]:1)<400)w.push('Billedet er lille. Et større billede giver skarpere kanter.')}
+ $('warn').replaceChildren(...w.map(t=>{const l=document.createElement('li');l.textContent=t;return l}))}
+let tm,dirty=true;const fresh=()=>{if(dirty||!T){T=trace();dirty=false}};function go(re){const wasDirty=dirty;if(re)dirty=true;if(re==='live'){dirty=wasDirty;if(tm)return}clearTimeout(tm);tm=setTimeout(()=>{tm=0;fresh();build();tk=G?thin():[];draw();keep()},re===1||re===true?120:40)}
+function keep(){try{localStorage.setItem('faelgdecal',JSON.stringify({S,drive,v:3}))}catch{}}
+const sg=(v,u)=>(v>0?'+':v<0?'−':'')+da(Math.abs(v))+u;
+function outs(){const b=S.bend;$('bendo').textContent=b===0?'Følger fælgen':b===-100?'Helt lige':b<-100?`Modsat vej, ${da(-b-100,0)} %`:sg(b,' %');$('thicko').textContent=S.thick?sg(S.thick,' mm'):'Som billedet'}
+$('zero').onclick=()=>{S.bend=S.thick=0;show();go()};
+function show(){outs();for(const k in DEF){const e=$(k);if(e.type==='checkbox')e.checked=S[k];else e.value=S[k]}}
+for(const k in DEF)$(k).addEventListener('input',e=>{const t=e.target;let v=t.type==='checkbox'?t.checked:t.value;
+ if(NUM.includes(k)){if(v===''||!isFinite(v))return;v=+v;if(v<+t.min||v>+t.max)return;if(k==='n'||k==='ex')v=Math.round(v)}S[k]=v;outs();
+ if(k==='L'||k==='H')drive=k;if(k==='size'&&+v){S.D=+v;$('D').value=v}if(k==='D'){S.size=['632','594','569'].includes(String(v))?String(v):'0';$('size').value=S.size}
+ go(k==='bend'||k==='thick'?'live':['mode','thr','smooth'].includes(k))});
+for(const k of NUM)$(k).addEventListener('change',()=>$(k).value=+(+S[k]).toFixed(2));
+for(const z of[0,1])$('z'+z).onclick=()=>{zoom=z;$('z0').setAttribute('aria-pressed',!z);$('z1').setAttribute('aria-pressed',!!z);drawWheel()};
+
+/* ---------- billede og beskæring ---------- */
+function setImg(im,n,mine){const w=im.naturalWidth||im.width||1000,h=im.naturalHeight||im.height||1000,k=Math.min(1,2400/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,w*k);c.height=Math.max(1,h*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);raw=c;crop=null;own=mine;fname=n;$('name').textContent=n;go(1)}
+function load(f){if(!f)return;const u=URL.createObjectURL(f),i=new Image;i.onload=()=>{setImg(i,f.name,true);URL.revokeObjectURL(u)};i.onerror=()=>{$('name').textContent='Billedet kunne ikke åbnes. Brug PNG, JPG, WebP eller SVG.';URL.revokeObjectURL(u)};i.src=u}
+$('file').onchange=e=>{load(e.target.files[0]);e.target.value=''};
+const dz=$('drop');dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');load(e.dataTransfer.files[0])};
+addEventListener('paste',e=>{const f=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));if(f)load(f)});
+let dg=null;const cv=$('src'),ps=e=>{const r=cv.getBoundingClientRect(),k=Math.min(r.width/cv.width,r.height/cv.height),w=cv.width*k,h=cv.height*k;return[(e.clientX-r.left-(r.width-w)/2)/w,(e.clientY-r.top-(r.height-h)/2)/h].map(v=>Math.min(1,Math.max(0,v)))};
+const rc=(a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1])];
+cv.onpointerdown=e=>{dg=ps(e);cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!dg)return;const q=rc(dg,ps(e));drawSrc();const x=cv.getContext('2d');x.strokeStyle='#0a5cff';x.lineWidth=3;x.strokeRect(q[0]*cv.width,q[1]*cv.height,q[2]*cv.width,q[3]*cv.height)};
+cv.onpointerup=e=>{if(!dg)return;const q=rc(dg,ps(e));dg=null;if(q[2]>.03&&q[3]>.03){crop=q;go(1)}else drawSrc()};cv.onpointercancel=()=>{dg=null;drawSrc()};$('uncrop').onclick=()=>{crop=null;go(1)};
+
+/* ---------- beskrivelse ---------- */
+const WORD={en:1,et:1,to:2,tre:3,fire:4,fem:5,seks:6,otte:8};
+function local(s){s=s.toLowerCase().replace(/(\d),(\d)/g,'$1.$2');const o={},N='(\\d+(?:\\.\\d+)?)\\s*(mm|cm|millimeter|centimeter)?',val=(a,u)=>+a*(/^c/.test(u||'')?10:1);
+ const eat=(re,k)=>{if(o[k]!==undefined)return;const m=s.match(re);if(m){o[k]=val(m[1],m[2]);s=s.replace(m[0],' ; ')}};
+ let m;if(/700\s*c|\b29\s*("|er|tommer)|\b28\s*("|tommer)/.test(s))o.D=632;else if(/650\s*b|27\.5/.test(s))o.D=594;else if(/\b26\s*("|er|tommer)/.test(s))o.D=569;s=s.replace(/700\s*c|650\s*b|(29|28|27\.5|26)\s*("|er\b|tommer)/g,' ; ');
+ eat(RegExp('(?:yder)?diameter(?:en)?\\D{0,12}'+N),'D');eat(RegExp(N+'\\s*(?:i\\s*)?(?:yder)?diameter'),'D');
+ eat(RegExp(N+'\\s*(?:fra|til)\\s*(?:fælg|dæk|kant|yder)'),'M');eat(RegExp('afstand\\D{0,25}'+N),'M');
+ m=s.match(/(\d+(?:\.\d+)?)\s*(?:mm|cm)?\s*(?:x|×|gange)\s*(\d+(?:\.\d+)?)\s*(mm|cm)/);if(m){o.L=val(m[1],m[3]);o.H=val(m[2],m[3]);s=s.replace(m[0],' ; ')}
+ eat(RegExp(N+'\\s*(?:høj\\s*|dyb\\s*|i\\s*)?(?:profil|fælg|dybe?\\b|carbon)'),'P');eat(RegExp('(?:profil|fælg)[a-zæøå]*\\s*(?:højde|dybde|er|på|:)?\\s*(?:er|på)?\\s*'+N),'P');
+ eat(RegExp(N+'\\s*(?:i\\s*)?(?:lang|længde|bred)'),'L');eat(RegExp('(?:længde|bredde|lang|bred)[a-z]*\\D{0,14}'+N),'L');
+ eat(RegExp(N+'\\s*(?:i\\s*)?(?:høj|højde)'),'H');eat(RegExp('(?:højde|høj)[a-z]*\\D{0,14}'+N),'H');
+ m=s.match(/(\d+|\ben|\bet|\bto|\btre|\bfire|\bfem|\bseks|\botte)\s*(?:stk|styk|decals?|klister|logoer|mærker|gange|x\b|pr|per|på hver)/);if(m)o.n=WORD[m[1]]||+m[1];
+ if(/fire hjul|4 hjul/.test(s))o.wh=4;else if(/tre hjul|3 hjul/.test(s))o.wh=3;else if(/begge hjul|to hjul|2 hjul|hjulsæt|for- og bag/.test(s))o.wh=2;else if(/\b(et|ét|1) hjul|kun (for|bag)hjul/.test(s))o.wh=1;
+ if(/mod navet|indad|top(pen)? ind/.test(s))o.dir='in';else if(/mod dæk|udad/.test(s))o.dir='out';return o}
+function apply(o){const lim=k=>{const v=+o[k],e=$(k);return o[k]!=null&&isFinite(v)&&v>=+e.min&&v<=+e.max?v:null},got=[];
+ const nm={D:'yderdiameter',P:'profil',L:'længde',H:'højde',M:'til fælgkant',n:'pr. side',bend:'krumning',thick:'stregtykkelse'};
+ const v={};for(const k in nm){v[k]=lim(k);if(v[k]!==null){S[k]=k==='n'?Math.round(v[k]):v[k];got.push(k==='bend'?`krumning ${sg(S.bend,' %')}`:k==='thick'?`stregtykkelse ${sg(S.thick,' mm')}`:k==='n'?`${S.n} pr. side`:k==='M'?`${da(S.M)} mm til fælgkant`:`${nm[k]} ${da(S[k])} mm`)}}
+ if(v.D!==null)S.size=['632','594','569'].includes(String(S.D))?String(S.D):'0';
+ if(v.L!==null&&v.H!==null)S.lock=false;else if(v.H!==null){drive='H';S.lock=true}else if(v.L!==null){drive='L';S.lock=true}
+ else if(v.P!==null){S.H=+(S.P*.5).toFixed(1);drive='H';S.lock=true;got.push('højden sat til halvdelen af profilen')}
+ if([1,2,3,4].includes(+o.wh)){S.wh=String(+o.wh);got.push(S.wh+' hjul')}if(o.dir==='in'||o.dir==='out'){S.dir=o.dir;got.push('toppen mod '+(o.dir==='in'?'navet':'dækket'))}
+ if(!got.length)return'Jeg fandt ingen mål i teksten. Skriv for eksempel "180 mm langt, 50 mm profil, 2 stk. pr. side".';
+ clearTimeout(tm);tm=0;fresh();build();if(G&&v.M===null){S.M=+Math.max(0,(S.P-S.H)/2).toFixed(1);got.push('centreret på profilen')}
+ show();go();const n=typeof o.note==='string'?' '+o.note.slice(0,240):'';return'Sat: '+got.join(', ')+'.'+n}
+let sample=null,dl=null;const C=window.claude;
+C?.use?.('sample').then(s=>sample=s).catch(()=>{});C?.use?.('downloads').then(s=>dl=s).catch(()=>{});
+$('read').onclick=async()=>{const t=$('desc').value.trim(),b=$('read');if(!t)return;b.disabled=true;$('msg').textContent='Læser beskrivelsen …';let o=null;
+ if(sample)try{o=await sample.json(`Du omsætter en beskrivelse af decals til cykelhjul (carbonfælge) til mål. Svar kun med JSON-objekt. Udelad felter som teksten ikke siger noget om; gæt ikke. Alle mål i mm.
+Felter: L (decalens længde langs fælgen), H (decalens højde), D (fælgens yderdiameter: 700c/28"/29" = 632, 650b/27,5" = 594, 26" = 569, eller det oplyste tal), P (fælgens profilhøjde/dybde), M (afstand fra fælgens yderkant til decalen), n (antal decals pr. hjulside), wh (antal hjul, 1 til 4), dir ("out" = toppen af logoet mod dækket, "in" = mod navet), bend (krumning i forhold til fælgen, -200 til 200: 0 følger fælgen, -100 er helt lige, 100 er dobbelt så krum, under -100 buer modsat), thick (ændring af stregtykkelse i mm, -3 til 3, 0 er som billedet), note (kort sætning på dansk, kun hvis noget er tvetydigt eller ikke kan opfyldes).
+Relative mål regnes ud fra profilen, fx "fylder 60 % af profilen" ved 50 mm giver H 30. Logoets proportion længde/højde er ${G?(S.L/S.H).toFixed(2):'ukendt'}. Angiv kun både L og H hvis personen selv nævner begge.
+Nuværende værdier, til ændringer som "lidt større": ${JSON.stringify({L:S.L,H:S.H,D:S.D,P:S.P,M:S.M,n:S.n,wh:S.wh,dir:S.dir,bend:S.bend,thick:S.thick})}
+Beskrivelse: ${JSON.stringify(t.slice(0,1500))}`)}catch{}
+ if(!o||typeof o!=='object')o=local(t);$('msg').textContent=apply(o);b.disabled=false};
+
+/* ---------- filer ---------- */
+const svgFile=()=>`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${r3(G.W)}mm" height="${r3(G.len)}mm" viewBox="0 0 ${r3(G.W)} ${r3(G.len)}">\n${G.pos.map((q,i)=>{const f=G.tf(q),l=`<path id="decal-${i+1}" fill="#000000" fill-rule="evenodd" d="${pd(G.logo,f)}"/>`;return S.frame?l+`\n<path id="ramme-${i+1}" fill="none" stroke="#ff0000" stroke-width="0.1" d="${pd(G.paths.slice(-1),f)}"/>`:l}).join('\n')}\n</svg>\n`;
+function flatL(l){const o=[];for(const b of l){const dd=Math.max(Math.hypot(b[0][0]-2*b[1][0]+b[2][0],b[0][1]-2*b[1][1]+b[2][1]),Math.hypot(b[1][0]-2*b[2][0]+b[3][0],b[1][1]-2*b[2][1]+b[3][1])),n=Math.max(1,Math.ceil(Math.sqrt(.75*dd/.01)));for(let i=0;i<n;i++)o.push(bz(b,i/n))}return o}
+function dxfFile(){const o=['0','SECTION','2','HEADER','9','$ACADVER','1','AC1009','9','$INSUNITS','70','4','0','ENDSEC','0','SECTION','2','ENTITIES'],fl=G.paths.map(flatL);
+ for(const q of G.pos){const f=G.tf(q);fl.forEach((l,i)=>{const y=S.frame&&i===fl.length-1?'RAMME':'DECAL';o.push('0','POLYLINE','8',y,'66','1','10','0','20','0','30','0','70','1');for(const p of l){const z=f(p);o.push('0','VERTEX','8',y,'10',r3(z[0]),'20',r3(G.len-z[1]),'30','0')}o.push('0','SEQEND','8',y)})}
+ o.push('0','ENDSEC','0','EOF');return o.join('\r\n')+'\r\n'}
+// Ark i 1:1 hvor alle konturer er streger i spotfarven CutContour, som VersaWorks skærer efter
+function rolandFile(){const u=72/25.4,n=p=>r3(p[0])+' '+r3(p[1]),w=r3(G.W*u),h=r3(G.len*u);
+ const c=`${u.toFixed(6)} 0 0 ${(-u).toFixed(6)} 0 ${h} cm\n/CC CS 1 SCN 0.088 w\n`+G.pos.map(q=>{const f=G.tf(q);return G.paths.map(l=>n(f(l[0][0]))+' m '+l.map(b=>n(f(b[1]))+' '+n(f(b[2]))+' '+n(f(b[3]))+' c').join('\n')+' h S').join('\n')}).join('\n');
+ return pdfDoc(['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Count 1/Kids[5 0 R]>>','[/Separation/CutContour/DeviceCMYK<</FunctionType 2/Domain[0 1]/C0[0 0 0 0]/C1[0 1 0 0]/N 1>>]',`<</Length ${c.length}>>\nstream\n${c}\nendstream`,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${h}]/Contents 4 0 R/Resources<</ColorSpace<</CC 3 0 R>>>>>>`])}
+// CutStudio læser kun m, l og c i absolutte punkter. Konturer lukkes ved at gentage startpunktet, og sidste linje springes over
+function epsFile(){const u=72/25.4,w=G.W*u,h=G.len*u,n=p=>(p[0]*u).toFixed(3)+' '+(h-p[1]*u).toFixed(3);
+ const c=G.pos.map(q=>{const f=G.tf(q);return G.paths.map(l=>{const a=n(f(l[0][0]));return a+' m\n'+l.map(b=>n(f(b[1]))+' '+n(f(b[2]))+' '+n(f(b[3]))+' c\n').join('')+a+' l\n'}).join('')}).join('');
+ return `%!PS-Adobe-3.0 EPSF-3.0\n%%LanguageLevel: 2\n%%BoundingBox: 0 0 ${Math.ceil(w)} ${Math.ceil(h)}\n%%HiResBoundingBox: 0 0 ${w.toFixed(3)} ${h.toFixed(3)}\n%%EndComments\n%%BeginSetup\n%%EndSetup\n%%BeginProlog\nsave\n20 dict begin\n/m { moveto } bind def\n/l { lineto } bind def\n/c { curveto } bind def\n/w { setlinewidth } bind def\n/g { setgray } bind def\n/S { stroke } bind def\n%%EndProlog\n%%Page: 1 1\n0 g\n0.25 w\n${c}0 0 m\nS\nshowpage\n%%Trailer\nend restore\n%%EOF\n`}
+function pdfDoc(ob){let s='%PDF-1.4\n';const of=ob.map((o,i)=>{const a=s.length;s+=`${i+1} 0 obj\n${o}\nendobj\n`;return a}),x=s.length;
+ s+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n${of.map(a=>String(a).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${ob.length+1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;return Uint8Array.from(s,c=>c.charCodeAt(0))}
+function pdfFile(){ // A4 på tværs, 1:1, fliselagt med 10 mm overlap
+ const u=72/25.4,mg=10,pw=277,ph=172,ed=[],v0=(G.inn?-1:1)*(S.H/2+S.M),v1=v0-(G.inn?-1:1)*S.P;for(const v of[v0,v1]){const l=[];for(let i=0;i<=40;i++)l.push(G.rim((S.L/2+8)*(i/20-1),v));ed.push(l)}
+ const b=box([...ed[0],...ed[1],...G.logo.flatMap(l=>l.flat())]);b[0]-=2;b[1]-=2;b[2]+=2;b[3]+=2;
+ const st=(t,p)=>t<=p?1:1+Math.ceil((t-p)/(p-10)),nx=st(b[2]-b[0],pw),ny=st(b[3]-b[1],ph),n=p=>r3(p[0])+' '+r3(p[1]);
+ const art='0.3 w 0.5 G '+ed.map(l=>l.map((p,i)=>n(p)+(i?' l':' m')).join(' ')+' S').join('\n')+'\n0 g '+G.logo.map(l=>n(l[0][0])+' m '+l.map(q=>n(q[1])+' '+n(q[2])+' '+n(q[3])+' c').join('\n')+' h').join('\n')+' f*';
+ const ob=['<</Type/Catalog/Pages 2 0 R>>','','<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>',`<</Type/XObject/Subtype/Form/BBox[${b.map(r3).join(' ')}]/Length ${art.length}>>\nstream\n${art}\nendstream`],kid=[];
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const ox=mg-b[0]-i*(pw-10)+(nx<2?(pw-b[2]+b[0])/2:0),oy=mg-b[1]-j*(ph-10)+(ny<2?(ph-b[3]+b[1])/2:0);
+  const T=(x,y,s,t)=>`BT /F 3.6 Tf 1 0 0 -1 ${x} ${y} Tm (${t}) Tj ET\n`;
+  let c=`${r3(u)} 0 0 ${r3(-u)} 0 ${r3(210*u)} cm\nq ${mg} ${mg} ${pw} ${ph} re W n 1 0 0 1 ${r3(ox)} ${r3(oy)} cm /A Do Q\n0.15 w 0.7 G ${mg} ${mg} ${pw} ${ph} re S\n0 G 0 g 0.3 w 10 190 m 110 190 l S 10 187 m 10 193 l S 110 187 m 110 193 l S\n`;
+  c+=T(10,198,0,'Denne streg skal måle 100 mm. Print i 100 %, ikke "tilpas til side".')+T(150,191,0,`Decal ${da(S.L)} x ${da(S.H)} mm. Grå streger: fælgens kanter.`)+T(150,198,0,nx*ny>1?`Side ${j*nx+i+1} af ${nx*ny}, 10 mm overlap`:'');
+  ob.push(`<</Length ${c.length}>>\nstream\n${c}\nendstream`);ob.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${r3(297*u)} ${r3(210*u)}]/Contents ${ob.length} 0 R/Resources<</Font<</F 3 0 R>>/XObject<</A 4 0 R>>>>>>`);kid.push(ob.length+' 0 R')}
+ ob[1]=`<</Type/Pages/Count ${kid.length}/Kids[${kid.join(' ')}]>>`;return pdfDoc(ob)}
+function zipFile(fs){const tb=[...Array(256)].map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^n>>>1:n>>>1;return n>>>0}),out=[],cd=[];let off=0;const d=new Date,dt=(d.getFullYear()-1980)<<9|(d.getMonth()+1)<<5|d.getDate(),tm=d.getHours()<<11|d.getMinutes()<<5;
+ for(let[n,b]of fs){if(typeof b==='string')b=new TextEncoder().encode(b);n=new TextEncoder().encode(n);let c=~0;for(const v of b)c=tb[(c^v)&255]^c>>>8;c=~c>>>0;
+  const mk=(sg,cen)=>{const h=new DataView(new ArrayBuffer(cen?46:30));let p=0;const w=(v,z)=>{z===4?h.setUint32(p,v,true):h.setUint16(p,v,true);p+=z};w(sg,4);if(cen)w(20,2);w(20,2);w(0,2);w(0,2);w(tm,2);w(dt,2);w(c,4);w(b.length,4);w(b.length,4);w(n.length,2);w(0,2);if(cen){w(0,2);w(0,2);w(0,2);w(0,4);w(off,4)}return new Uint8Array(h.buffer)};
+  out.push(mk(0x04034b50),n,b);cd.push(mk(0x02014b50,1),n);off+=30+n.length+b.length}
+ const cl=cd.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,fs.length,true);e.setUint16(10,fs.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);return new Blob([...out,...cd,e.buffer])}
+async function save(ext,mk,tag=''){if(!G)return;if(S.what==='one'&&!tag.includes('enkelt'))tag+='-enkelt';const base=(own?fname.replace(/\.[^.]*$/,'').replace(/[^\wæøåÆØÅ-]+/g,'-'):'eksempel')+`-${Math.round(S.L)}x${Math.round(S.H)}mm`,filename=base+tag+'.'+ext,data=mk(base);
+ if(dl)try{await dl.save({filename,data});$('smsg').textContent=`${filename} er klar. Kontrollér i skæreprogrammet, at arket er ${da(G.W,0)} × ${da(G.len,0)} mm.`}catch(e){$('smsg').textContent=e.code==='declined'?'Filen blev ikke gemt.':e.code==='rate_limited'?'Vent et øjeblik, og prøv igen.':'Filen kunne ikke gemmes her. Åbn siden i en browser på computeren.'}
+ else if(!C){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+ else $('smsg').textContent='Download er ikke klar endnu. Prøv igen om lidt, eller åbn siden på claude.ai, mens du er logget ind.'}
+$('eps').onclick=()=>save('eps',epsFile,'-CutStudio');$('rol').onclick=()=>save('pdf',rolandFile,'-CutContour');$('svg').onclick=()=>save('svg',svgFile);$('pdf').onclick=()=>save('pdf',pdfFile);$('zip').onclick=()=>save('zip',b=>zipFile([[b+'-CutStudio.eps',epsFile()],[b+'-CutContour.pdf',rolandFile()],[b+'.svg',svgFile()],[b+'.dxf',dxfFile()],[b+'-proevetryk.pdf',pdfFile()]]));
+
+/* ---------- start ---------- */
+async function demo(){const c=document.createElement('canvas');c.width=1600;c.height=300;const x=c.getContext('2d');try{await Promise.race([document.fonts.load('italic 900 200px Saira','NORDVIND'),new Promise(r=>setTimeout(r,1500))])}catch{}
+ x.fillStyle='#fff';x.fillRect(0,0,1600,300);x.fillStyle='#17120f';for(let i=0;i<3;i++){const y=78+i*50,a=60+i*34;x.beginPath();x.moveTo(a+16,y);x.lineTo(322-i*14,y);x.lineTo(308-i*14,y+32);x.lineTo(a,y+32);x.fill()}
+ x.font='italic 900 200px Saira,Arial Black,sans-serif';x.textBaseline='alphabetic';x.fillText('NORDVIND',345,221,1190);if(!raw)setImg(c,fname,false)}
+const old=o=>{const q={...DEF,...o};if(o.form==='flat'&&o.bend===undefined)q.bend=-100;delete q.form;return q};
+function start(d){try{const o=JSON.parse(localStorage.getItem('faelgdecal'));if(o){S=old(o.S||{});if(!o.v&&S.W===300)S.W=480;if((o.v||0)<3)S.frame=true;drive=o.drive||'L'}}catch{}
+ if(d?.S){S=old(d.S);drive=d.drive;if(d.desc)$('desc').value=d.desc}show();
+ if(d?.img){const i=new Image;i.onload=()=>{setImg(i,d.name,true);crop=d.crop};i.onerror=demo;i.src=d.img}else demo()}
+const hot=C?.hot;hot?.snapshot?.(()=>{let img=null;if(own&&raw){img=raw.toDataURL('image/png');if(img.length>3e6)img=null}return{S:{...S},drive,desc:$('desc').value,img,name:fname,crop}});
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
